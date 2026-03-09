@@ -1,0 +1,69 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ai-rag-api
+  title: "ai-rag-api"
+  description: A RAG API backend service powered by LangChain and MongoDB Atlas
+  tags: [ai, python, fastapi, rag, langchain, mongodb, openai]
+  annotations:
+    github.com/project-slug: testdemorepo/ai-rag-api
+    backstage.io/techdocs-ref: dir:.
+    backstage.io/kubernetes-id: ai-rag-api
+    backstage.io/kubernetes-namespace: development
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/team-transformation
+  system: system:default/unisys
+  providesApis:
+    - ai-rag-api-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: ai-rag-api-api
+  title: "ai-rag-api RAG API"
+  description: "REST API for RAG chat completions and document embedding"
+  tags: [ai, rag, openai-compatible]
+  annotations:
+    github.com/project-slug: testdemorepo/ai-rag-api
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/team-transformation
+  system: system:default/unisys
+  definition: |
+    openapi: "3.0.0"
+    info:
+      title: "ai-rag-api RAG API"
+      version: "1.0.0"
+    paths:
+      /chat/completions:
+        post:
+          summary: "RAG Chat Completions"
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  type: object
+                  required: [chat_query]
+                  properties:
+                    chat_query:
+                      type: string
+                    chat_history:
+                      type: array
+          responses:
+            "200":
+              description: "Chat response with source references"
+      /embeddings/embed:
+        post:
+          summary: "Embed and store documents"
+          responses:
+            "200":
+              description: "Embedding stored in MongoDB Atlas"
+      /-/health:
+        get:
+          summary: "Health check"
+          responses:
+            "200":
+              description: "Service is healthy"
